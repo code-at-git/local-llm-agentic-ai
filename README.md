@@ -54,6 +54,7 @@ This architecture was built from the ground up to fulfill your five foundational
 
 The engine is engineered across six decoupled abstraction layers:
 
+```text
            +--------------------------------------------+
            |           Command-Line Entry-Point         |
            |          (python engine.py --config)       |
@@ -90,6 +91,7 @@ The engine is engineered across six decoupled abstraction layers:
            |  - Tracks Step Logs, Thoughts, Metrics     |
            |  - Halts Loop on Goal Completion Target    |
            +--------------------------------------------+
+```
 
 ---
 
