@@ -80,7 +80,6 @@ The engine is engineered across six decoupled abstraction layers:
         |                                                 |
         v                                                 v
 +-------------------------------+                 +-------------------------------+
-
 | Layer 4: Inference Router     |                 | Layer 3: Network Gateway      |
 | - Connects to local Ollama    |                 | - Builds REST Requests        |
 | - Enforces strict JSON Schema | <--- [ReAct] -> | - Routes GET Query Arguments  |
