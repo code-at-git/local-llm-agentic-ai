@@ -55,28 +55,24 @@ This architecture was built from the ground up to fulfill your five foundational
 The engine is engineered across six decoupled abstraction layers:
 
            +--------------------------------------------+
-
            |           Command-Line Entry-Point         |
            |          (python engine.py --config)       |
            +--------------------------------------------+
                                  |
                                  v
            +--------------------------------------------+
-
            |     Layer 1: Runtime Config Hydrator       |
            |  - Loads System Settings, Prompts, Tools   |
            +--------------------------------------------+
                                  |
                                  v
            +--------------------------------------------+
-
            |     Layer 2: Tool Registry Optimizer       |
            |  - Populates Action Mappings               |
            |  - Generates Dynamic Schema Enum Pools     |
            +--------------------------------------------+
                                  |
         +------------------------+------------------------+
-
         |                                                 |
         v                                                 v
 +-------------------------------+                 +-------------------------------+
@@ -85,13 +81,11 @@ The engine is engineered across six decoupled abstraction layers:
 | - Enforces strict JSON Schema | <--- [ReAct] -> | - Routes GET Query Arguments  |
 | - Maps Layer 5 Key Parsing    |     Loop        | - Serializes POST Body Streams|
 +-------------------------------+                 +-------------------------------+
-
         |                                                 |
         +------------------------+------------------------+
                                  |
                                  v
            +--------------------------------------------+
-
            |   Layer 6: Continuous Feedback Memory      |
            |  - Tracks Step Logs, Thoughts, Metrics     |
            |  - Halts Loop on Goal Completion Target    |
