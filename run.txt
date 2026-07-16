@@ -1,0 +1,14 @@
+# Profile 1: Financial Ledger Auditor Loop (Model: llama3.2:3b)
+python engine.py --config config/portfolio_config.yaml
+
+# Profile 2: DevOps SRE Cluster Repair Loop (Model: qwen2.5:1.5b)
+python engine.py --config config/devops_config.yaml
+
+# Profile 3: Secure Source Code Security Review Trace (Model: qwen2.5-coder:1.5b)
+python engine.py --config config/code_audit_config.yaml  
+
+# Profile 4: CMS Copywriting and Syndication Pipeline (Model: smollm2:1.7b)
+python engine.py --config config/marketing_config.yaml  
+
+# Profile 5: Restored Two-Tool Financial Risk Rebalancer (Model: llama3.2:3b)
+python engine.py --config config/stock_rebalance_config.yaml

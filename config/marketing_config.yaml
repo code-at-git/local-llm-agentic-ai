@@ -1,0 +1,55 @@
+system_settings:
+  ollama_url: "http://localhost:11434/api/generate"
+  model_name: "smollm2:1.7b"
+  max_iterations: 5
+  temperature: 0.3
+
+business_context:
+  objective: "Generate a targeted marketing content copy block for Campaign-ID 'SUMMER_SALE' and syndicate it to the staging queue."
+  success_criteria: "Campaign text successfully validated for tone rules and distributed to web receivers."
+
+parsing_rules:
+  thought_key: "creative_rationale"
+  action_key: "pipeline_stage"
+  input_key: "content_payload"
+  fallback_payload_key: "campaign_ref"
+  format_error_feedback: "Error: Response content layout rejected by validation compiler."
+
+termination_tool:
+  name: "SYNDICATE_COMPLETE"
+  description: "Call this tool to publish your finalized text block layout directly to active marketing receivers."
+
+json_response_schema:
+  type: "object"
+  properties:
+    creative_rationale:
+      type: "string"
+    pipeline_stage:
+      type: "string"
+    content_payload:
+      type: "object"
+  required: ["creative_rationale", "pipeline_stage", "content_payload"]
+
+prompts:
+  system_instruction: |
+    You are an autonomous marketing automation copywriter agent.
+    Target campaign: {objective}
+  
+  agent_loop_template: |
+    Core Objective: {objective}
+    Syndication Target: {success_criteria}
+
+    Registered publishing pipelines:
+    {tools_available}
+
+    Telemetry Loop History logs:
+    {execution_history}
+
+    INSTRUCTION: Synthesize your next content variation copy and route it to the appropriate staging tool.
+
+tools_config:
+  - name: "pull_campaign_briefs"
+    description: "Queries active audience profiles and keywords. Parameters structure: {{\"campaign_ref\": \"string\"}}."
+    endpoint_url: "http://127.0.0.1:8080"
+    method: "GET"
+    auth_header: "None"

@@ -1,0 +1,61 @@
+system_settings:
+  ollama_url: "http://localhost:11434/api/generate"
+  model_name: "qwen2.5:1.5b"
+  max_iterations: 5
+  temperature: 0.0
+
+business_context:
+  objective: "Scan cluster node telemetry records for 'node-alpha-4', pinpoint active failures, and issue a target recycle request."
+  success_criteria: "Log metrics analyzed, error traces confirmed cleared, and terminal exit code confirmation registered."
+
+parsing_rules:
+  thought_key: "rationale"
+  action_key: "target_tool"
+  input_key: "arguments"
+  fallback_payload_key: "node_id"
+  format_error_feedback: "Error: Output must match the specified JSON schema constraints."
+
+termination_tool:
+  name: "RESOLVED_CLOSE"
+  description: "Call this tool only when system telemetry registers nominal health status metrics across target pods."
+
+json_response_schema:
+  type: "object"
+  properties:
+    rationale:
+      type: "string"
+    target_tool:
+      type: "string"
+    arguments:
+      type: "object"
+  required: ["rationale", "target_tool", "arguments"]
+
+prompts:
+  system_instruction: |
+    You are an automated infrastructure orchestration engine executing a ReAct lifecycle loop.
+    Objective: {objective}
+    Interact with system runtimes by passing parameters directly to the available toolsets.
+  
+  agent_loop_template: |
+    Operational Target: {objective}
+    Target Metrics: {success_criteria}
+
+    Available system endpoints:
+    {tools_available}
+
+    Telemetry Loop History logs:
+    {execution_history}
+
+    INSTRUCTION: Evaluate the history logs and select your next infrastructure mutation step.
+
+tools_config:
+  - name: "pull_cluster_syslogs"
+    description: "Fetches historical system event traces. Parameters structure: {{\"node_id\": \"string\"}}."
+    endpoint_url: "http://127.0.0.1:8080"
+    method: "GET"
+    auth_header: "None"
+  - name: "trigger_pod_recycle"
+    description: "Dispatches a forced recycling transaction. Parameters structure: {{\"target_node\": \"string\", \"force\": true}}."
+    endpoint_url: "http://127.0.0.1:8080"
+    method: "POST"
+    auth_header: "Bearer DEV_OPS_ROOT_TOKEN"

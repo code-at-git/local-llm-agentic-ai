@@ -1,0 +1,61 @@
+# =========================================================================
+# UNIVERSAL AGENT CONTEXT INITIALIZATION METADATA PROFILE MAP
+# =========================================================================
+
+system_settings:
+  ollama_url: "http://localhost:11434/api/generate"
+  model_name: "llama3.2:3b"
+  max_iterations: 5
+  temperature: 0.0
+
+business_context:
+  objective: "Extract user ledger balances for customer ID '4821' and perform analytical risk calculation metrics."
+  success_criteria: "A complete balance variance data structure report returned through the engine termination tool."
+
+parsing_rules:
+  thought_key: "thought"
+  action_key: "action"
+  input_key: "input"
+  fallback_payload_key: "customer_id"
+  format_error_feedback: "Formatting Failure: Output must follow the required JSON structure keys strictly."
+
+termination_tool:
+  name: "FINAL_ANSWER"
+  description: "Call this when the report analysis ledger details are fully processed."
+
+json_response_schema:
+  type: "object"
+  properties:
+    thought:
+      type: "string"
+    action:
+      type: "string"
+    input:
+      type: "object"
+  required: ["thought", "action", "input"]
+
+prompts:
+  system_instruction: |
+    You are an AI financial auditor executing a ReAct loop.
+    Your objective is: {objective}
+    You interact with your environment by choosing functions from the available tools list.
+    You must fill out your next step matching your designated JSON parameters.
+  
+  agent_loop_template: |
+    Objective to fulfill: {objective}
+    Target metrics for completion: {success_criteria}
+
+    Available system tools:
+    {tools_available}
+
+    Telemetry Execution History:
+    {execution_history}
+
+    INSTRUCTION: Plan your next move. Choose a valid tool name from the list for the 'action' field, and provide parameters inside the 'input' object. If the objective is complete, use the termination tool.
+
+tools_config:
+  - name: "fetch_portfolio_balances"
+    description: "Queries customer active holding records. Requires customer_id query mapping parameter passed inside the object."
+    endpoint_url: "http://127.0.0.1:8080"
+    method: "GET"
+    auth_header: "Bearer SECURE_FIN_TOKEN"

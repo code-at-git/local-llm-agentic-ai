@@ -1,0 +1,70 @@
+# =========================================================================
+# PRODUCTION UPGRADED: UNIVERSAL STOCK REBALANCER CONFIGURATION METADATA
+# =========================================================================
+
+system_settings:
+  ollama_url: "http://localhost:11434/api/generate"
+  model_name: "llama3.2:3b" # Tuned for your active local model inventory
+  max_iterations: 10
+  temperature: 0.0
+
+business_context:
+  objective: "Analyze customer '4821' stock portfolio, pull raw allocations, pass it to analytics, and execute a rebalancing report."
+  success_criteria: "The final output must contain a structured breakdown of sold/bought assets and a final risk score."
+
+parsing_rules:
+  thought_key: "thought"
+  action_key: "action"
+  input_key: "input"
+  fallback_payload_key: "customer_id"
+  format_error_feedback: "Formatting Failure: Output must follow the required JSON structure keys strictly."
+
+termination_tool:
+  name: "FINAL_ANSWER"
+  description: "Call this only when the final rebalancing report and risk score calculations are fully structured and completed."
+
+json_response_schema:
+  type: "object"
+  properties:
+    thought:
+      type: "string"
+    action:
+      type: "string" # Enforced as [fetch_portfolio_data, calculate_risk_metrics, FINAL_ANSWER] at runtime
+    input:
+      type: "object" # Object containment structures ensure network parameter parsing safety
+  required: ["thought", "action", "input"]
+
+prompts:
+  system_instruction: |
+    You are an autonomous Agentic AI engine executing a specialized financial rebalancing workflow.
+    Your ultimate goal is: {objective}
+    You interact with your surrounding data loop environment strictly by choosing tools from the available registry.
+  
+  agent_loop_template: |
+    ### CURRENT STATUS
+    Goal: {objective}
+    Success Criteria: {success_criteria}
+
+    ### AVAILABLE TOOLS
+    {tools_available}
+
+    ### HISTORICAL LOGS (Adaptive Learning Context)
+    {execution_history}
+
+    ### INSTRUCTION
+    Analyze the history logs and current operational environment state. Decide your next analytical or calculation step.
+    Populate the required JSON properties accurately. Provide variables like 'customer_id' or data lists inside the 'input' object.
+
+# Define real external software connections or APIs dynamically matching Layer 3 parameters
+tools_config:
+  - name: "fetch_portfolio_data"
+    description: "Queries the local database for user asset allocations. Requires input object with key 'customer_id'."
+    endpoint_url: "http://127.0.0.1:8080"
+    method: "GET"
+    auth_header: "Bearer local-test-token-99"
+  
+  - name: "calculate_risk_metrics"
+    description: "Calculates variance and standard deviation of asset data returns. Requires input object containing return streams data."
+    endpoint_url: "http://127.0.0.1:8080"
+    method: "POST"
+    auth_header: "None"

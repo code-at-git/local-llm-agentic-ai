@@ -1,0 +1,55 @@
+system_settings:
+  ollama_url: "http://localhost:11434/api/generate"
+  model_name: "qwen2.5-coder:1.5b"
+  max_iterations: 4
+  temperature: 0.1
+
+business_context:
+  objective: "Analyze file repository pull request 'PR-1092' for potential race conditions or SQL injection vulnerabilities."
+  success_criteria: "Vulnerability analysis completed and reported back through the patch isolation termination function."
+
+parsing_rules:
+  thought_key: "vulnerability_analysis"
+  action_key: "selected_operation"
+  input_key: "payload_data"
+  fallback_payload_key: "pull_request_id"
+  format_error_feedback: "Parsing Error: JSON payload structure did not comply with required validation constraints."
+
+termination_tool:
+  name: "COMPILE_AUDIT_REPORT"
+  description: "Call this tool to deliver your final secure design sign-off matrix."
+
+json_response_schema:
+  type: "object"
+  properties:
+    vulnerability_analysis:
+      type: "string"
+    selected_operation:
+      type: "string"
+    payload_data:
+      type: "object"
+  required: ["vulnerability_analysis", "selected_operation", "payload_data"]
+
+prompts:
+  system_instruction: |
+    You are an automated source code static analyst executing a secure engineering review audit trace.
+    Target objective: {objective}
+  
+  agent_loop_template: |
+    Goal Requirement: {objective}
+    Verification Criteria: {success_criteria}
+
+    Available verification extensions:
+    {tools_available}
+
+    Telemetry Loop History logs:
+    {execution_history}
+
+    INSTRUCTION: Trace the code metrics and select the appropriate tool operation to execute.
+
+tools_config:
+  - name: "fetch_repository_diff"
+    description: "Fetches changes from git branches. Parameters structure: {{\"pull_request_id\": \"string\"}}."
+    endpoint_url: "http://127.0.0.1:8080"
+    method: "GET"
+    auth_header: "Token GITHUB_ENTERPRISE_SIGN"
